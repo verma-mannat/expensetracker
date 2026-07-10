@@ -15,6 +15,7 @@ import {
   ShoppingBag,
   Heart,
   SlidersHorizontal,
+  Award,
 } from "lucide-react";
 import { useTransactions } from "../../context/TransactionsContext";
 import { formatCurrency } from "../../lib/format";
