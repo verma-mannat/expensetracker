@@ -26,6 +26,19 @@ const goalSchema = new mongoose.Schema({
     type: String,
     default: 'other'
   },
+  priority: {
+    type: String,
+    enum: ['High', 'Medium', 'Low'],
+    default: 'Medium'
+  },
+  color: {
+    type: String,
+    default: '#6366f1'
+  },
+  notes: {
+    type: String,
+    default: ''
+  },
   icon: {
     type: String,
     default: '🎯'

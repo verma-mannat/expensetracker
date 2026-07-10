@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from "motion/react";
 import { Sliders, Sun, ShieldAlert, Award, FileSpreadsheet, Sparkles, BarChart2 } from "lucide-react";
 import { useTransactions } from "../../context/TransactionsContext";
 import { useGoals } from "../../context/GoalsContext";
+import { useAuth } from "../../context/AuthContext";
 import { formatCurrency } from "../../lib/format";
 import ProfileHeader from "../../components/Profile/ProfileHeader";
 import ProfileStats from "../../components/Profile/ProfileStats";
@@ -50,6 +51,7 @@ const INITIAL_SETTINGS: SettingsData = {
 export default function Profile() {
   const { transactions } = useTransactions();
   const { goals } = useGoals();
+  const { user } = useAuth();
 
   const [settings, setSettings] = useState<SettingsData>(() => {
     const saved = localStorage.getItem("finwise_profile_settings");
@@ -57,8 +59,8 @@ export default function Profile() {
   });
 
   const [isEditing, setIsEditing] = useState(false);
-  const [profileName, setProfileName] = useState("Vikas Mann");
-  const [profileEmail, setProfileEmail] = useState("vikas.mann@gmail.com");
+  const [profileName, setProfileName] = useState(user?.name || "Vikas Mann");
+  const [profileEmail, setProfileEmail] = useState(user?.email || "vikas.mann@gmail.com");
 
   const handleSettingChange = (key: keyof SettingsData, val: any) => {
     const nextSettings = { ...settings, [key]: val };

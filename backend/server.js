@@ -1,4 +1,10 @@
 require('dotenv').config(); // Load .env file first!
+const dns = require('dns');
+try {
+  dns.setServers(['8.8.8.8', '8.8.4.4']);
+} catch (err) {
+  console.warn("Failed to set DNS servers:", err.message);
+}
 
 // 🔍 Check if .env is loading
 console.log("Mongo URI:", process.env.MONGODB_URI);

@@ -1,4 +1,6 @@
-import React, { createContext, useContext, useState, useEffect } from "react";
+import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
+import { useAuth } from "./AuthContext";
+import { toast } from "react-hot-toast";
 
 export interface Transaction {
   id: string;
@@ -24,6 +26,7 @@ interface TransactionsContextType {
   openAddModal: (type: "income" | "expense") => void;
   openEditModal: (transaction: Transaction) => void;
   closeModal: () => void;
+  isLoading?: boolean;
 }
 
 const TransactionsContext = createContext<TransactionsContextType | undefined>(undefined);
@@ -224,42 +227,132 @@ const INITIAL_TRANSACTIONS: Transaction[] = [
 ];
 
 export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [transactions, setTransactions] = useState<Transaction[]>(() => {
-    const saved = localStorage.getItem("finwise_transactions");
-    if (saved) {
-      try {
-        return JSON.parse(saved);
-      } catch (e) {
-        console.error("Error parsing transactions from localStorage", e);
-      }
-    }
-    return INITIAL_TRANSACTIONS;
-  });
+  const { token, isAuthenticated } = useAuth();
+  const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [modalType, setModalType] = useState<"income" | "expense">("expense");
   const [editingTransaction, setEditingTransaction] = useState<Transaction | null>(null);
 
+  const API_URL = "http://localhost:5000/api/transactions";
+
+  const mapTransaction = (tx: any): Transaction => ({
+    id: tx._id || tx.id,
+    title: tx.title || "",
+    amount: tx.amount,
+    type: tx.type,
+    category: tx.category,
+    date: tx.date ? tx.date.split("T")[0] : new Date().toISOString().split("T")[0],
+    merchant: tx.merchant || "",
+    paymentMethod: tx.paymentMethod || "other",
+    notes: tx.notes || "",
+    status: tx.status || "Completed",
+  });
+
+  const fetchTransactions = useCallback(async () => {
+    if (!token) return;
+    setIsLoading(true);
+    try {
+      const response = await fetch(API_URL, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+      const resData = await response.json();
+      if (resData.success && resData.data) {
+        setTransactions(resData.data.map(mapTransaction));
+      } else {
+        toast.error("Failed to load transactions");
+      }
+    } catch (error) {
+      console.error("Error loading transactions:", error);
+      toast.error("Failed to load transactions from backend");
+    } finally {
+      setIsLoading(false);
+    }
+  }, [token]);
+
   useEffect(() => {
-    localStorage.setItem("finwise_transactions", JSON.stringify(transactions));
-  }, [transactions]);
+    if (isAuthenticated && token) {
+      fetchTransactions();
+    } else {
+      setTransactions([]);
+    }
+  }, [isAuthenticated, token, fetchTransactions]);
 
-  const addTransaction = (tx: Omit<Transaction, "id">) => {
-    const newTx: Transaction = {
-      ...tx,
-      id: `tx-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
-    };
-    setTransactions((prev) => [newTx, ...prev]);
+  const addTransaction = async (tx: Omit<Transaction, "id">) => {
+    if (!token) return;
+    try {
+      const response = await fetch(API_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(tx),
+      });
+      const resData = await response.json();
+      if (resData.success && resData.data) {
+        const newTx = mapTransaction(resData.data);
+        setTransactions((prev) => [newTx, ...prev]);
+        toast.success(resData.message || "Transaction added! ✅");
+      } else {
+        toast.error(resData.message || "Failed to add transaction");
+      }
+    } catch (error) {
+      console.error("Error adding transaction:", error);
+      toast.error("Failed to add transaction");
+    }
   };
 
-  const updateTransaction = (id: string, updatedFields: Partial<Transaction>) => {
-    setTransactions((prev) =>
-      prev.map((tx) => (tx.id === id ? { ...tx, ...updatedFields } : tx))
-    );
+  const updateTransaction = async (id: string, updatedFields: Partial<Transaction>) => {
+    if (!token) return;
+    try {
+      const response = await fetch(`${API_URL}/${id}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(updatedFields),
+      });
+      const resData = await response.json();
+      if (resData.success && resData.data) {
+        const updatedTx = mapTransaction(resData.data);
+        setTransactions((prev) =>
+          prev.map((t) => (t.id === id ? updatedTx : t))
+        );
+        toast.success(resData.message || "Transaction updated!");
+      } else {
+        toast.error(resData.message || "Failed to update transaction");
+      }
+    } catch (error) {
+      console.error("Error updating transaction:", error);
+      toast.error("Failed to update transaction");
+    }
   };
 
-  const deleteTransaction = (id: string) => {
-    setTransactions((prev) => prev.filter((tx) => tx.id !== id));
+  const deleteTransaction = async (id: string) => {
+    if (!token) return;
+    try {
+      const response = await fetch(`${API_URL}/${id}`, {
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+      const resData = await response.json();
+      if (resData.success) {
+        setTransactions((prev) => prev.filter((t) => t.id !== id));
+        toast.success(resData.message || "Transaction deleted!");
+      } else {
+        toast.error(resData.message || "Failed to delete transaction");
+      }
+    } catch (error) {
+      console.error("Error deleting transaction:", error);
+      toast.error("Failed to delete transaction");
+    }
   };
 
   const openAddModal = (type: "income" | "expense") => {

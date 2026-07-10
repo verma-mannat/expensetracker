@@ -20,6 +20,23 @@ const transactionSchema = new mongoose.Schema({
     type: String,
     required: true
   },
+  title: {
+    type: String,
+    default: ''
+  },
+  merchant: {
+    type: String,
+    default: ''
+  },
+  notes: {
+    type: String,
+    default: ''
+  },
+  status: {
+    type: String,
+    enum: ['Completed', 'Pending', 'Failed'],
+    default: 'Completed'
+  },
   description: {
     type: String,
     default: ''
@@ -30,7 +47,7 @@ const transactionSchema = new mongoose.Schema({
   },
   paymentMethod: {
     type: String,
-    enum: ['cash', 'card', 'upi', 'netbanking', 'other'],
+    enum: ['cash', 'card', 'upi', 'netbanking', 'other', 'Credit Card', 'Debit Card', 'Apple Pay', 'PayPal', 'Bank Transfer'],
     default: 'other'
   }
 }, { timestamps: true });

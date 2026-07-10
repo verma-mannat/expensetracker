@@ -1,4 +1,6 @@
-import React, { createContext, useContext, useState, useEffect } from "react";
+import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
+import { useAuth } from "./AuthContext";
+import { toast } from "react-hot-toast";
 
 export interface GoalContribution {
   id: string;
@@ -28,6 +30,7 @@ interface GoalsContextType {
   addFunds: (id: string, amount: number, notes?: string) => void;
   selectedGoalId: string | null;
   setSelectedGoalId: (id: string | null) => void;
+  isLoading?: boolean;
 }
 
 const GoalsContext = createContext<GoalsContextType | undefined>(undefined);
@@ -111,68 +114,182 @@ const INITIAL_GOALS: Goal[] = [
 ];
 
 export const GoalsProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [goals, setGoals] = useState<Goal[]>(() => {
-    const saved = localStorage.getItem("finwise_goals");
-    if (saved) {
-      try {
-        return JSON.parse(saved);
-      } catch (e) {
-        console.error("Error parsing goals from localStorage", e);
-      }
-    }
-    return INITIAL_GOALS;
-  });
-
+  const { token, isAuthenticated } = useAuth();
+  const [goals, setGoals] = useState<Goal[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
   const [selectedGoalId, setSelectedGoalId] = useState<string | null>(null);
 
+  const API_URL = "http://localhost:5000/api/goals";
+
+  const mapGoal = (g: any): Goal => ({
+    id: g._id || g.id,
+    name: g.title || "",
+    targetAmount: g.targetAmount,
+    savedAmount: g.currentAmount || 0,
+    deadline: g.targetDate ? g.targetDate.split("T")[0] : new Date().toISOString().split("T")[0],
+    category: g.category || "other",
+    priority: g.priority || "Medium",
+    color: g.color || "#6366f1",
+    notes: g.notes || "",
+    contributions: [],
+  });
+
+  const fetchGoals = useCallback(async () => {
+    if (!token) return;
+    setIsLoading(true);
+    try {
+      const response = await fetch(API_URL, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+      const resData = await response.json();
+      if (resData.success && resData.data) {
+        setGoals(resData.data.map(mapGoal));
+      } else {
+        toast.error("Failed to load goals");
+      }
+    } catch (error) {
+      console.error("Error loading goals:", error);
+      toast.error("Failed to load goals from backend");
+    } finally {
+      setIsLoading(false);
+    }
+  }, [token]);
+
   useEffect(() => {
-    localStorage.setItem("finwise_goals", JSON.stringify(goals));
-  }, [goals]);
+    if (isAuthenticated && token) {
+      fetchGoals();
+    } else {
+      setGoals([]);
+    }
+  }, [isAuthenticated, token, fetchGoals]);
 
-  const addGoal = (goal: Omit<Goal, "id" | "contributions">) => {
-    const newGoal: Goal = {
-      ...goal,
-      id: `goal-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
-      contributions: goal.savedAmount > 0 ? [
-        { id: `c-${Date.now()}`, amount: goal.savedAmount, date: new Date().toISOString().split("T")[0], notes: "Initial savings" }
-      ] : [],
-    };
-    setGoals((prev) => [newGoal, ...prev]);
-  };
+  const addGoal = async (goal: Omit<Goal, "id" | "contributions">) => {
+    if (!token) return;
+    try {
+      // Map frontend keys to backend keys
+      const backendGoal = {
+        title: goal.name,
+        targetAmount: goal.targetAmount,
+        currentAmount: goal.savedAmount,
+        targetDate: goal.deadline,
+        category: goal.category,
+        priority: goal.priority,
+        color: goal.color,
+        notes: goal.notes,
+      };
 
-  const updateGoal = (id: string, updatedFields: Partial<Goal>) => {
-    setGoals((prev) =>
-      prev.map((g) => (g.id === id ? { ...g, ...updatedFields } : g))
-    );
-  };
-
-  const deleteGoal = (id: string) => {
-    setGoals((prev) => prev.filter((g) => g.id !== id));
-    if (selectedGoalId === id) {
-      setSelectedGoalId(null);
+      const response = await fetch(API_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(backendGoal),
+      });
+      const resData = await response.json();
+      if (resData.success && resData.data) {
+        const newGoal = mapGoal(resData.data);
+        setGoals((prev) => [newGoal, ...prev]);
+        toast.success(resData.message || "Goal created! 🎯");
+      } else {
+        toast.error(resData.message || "Failed to create goal");
+      }
+    } catch (error) {
+      console.error("Error adding goal:", error);
+      toast.error("Failed to create goal");
     }
   };
 
-  const addFunds = (id: string, amount: number, notes?: string) => {
-    setGoals((prev) =>
-      prev.map((g) => {
-        if (g.id === id) {
-          const newContribution: GoalContribution = {
-            id: `c-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
-            amount,
-            date: new Date().toISOString().split("T")[0],
-            notes: notes || "Contribution",
-          };
-          const nextSaved = Math.min(g.savedAmount + amount, g.targetAmount);
-          return {
-            ...g,
-            savedAmount: nextSaved,
-            contributions: [newContribution, ...g.contributions],
-          };
+  const updateGoal = async (id: string, updatedFields: Partial<Goal>) => {
+    if (!token) return;
+    try {
+      // Map frontend fields to backend
+      const backendFields: any = {};
+      if (updatedFields.name !== undefined) backendFields.title = updatedFields.name;
+      if (updatedFields.targetAmount !== undefined) backendFields.targetAmount = updatedFields.targetAmount;
+      if (updatedFields.savedAmount !== undefined) backendFields.currentAmount = updatedFields.savedAmount;
+      if (updatedFields.deadline !== undefined) backendFields.targetDate = updatedFields.deadline;
+      if (updatedFields.category !== undefined) backendFields.category = updatedFields.category;
+      if (updatedFields.priority !== undefined) backendFields.priority = updatedFields.priority;
+      if (updatedFields.color !== undefined) backendFields.color = updatedFields.color;
+      if (updatedFields.notes !== undefined) backendFields.notes = updatedFields.notes;
+
+      const response = await fetch(`${API_URL}/${id}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(backendFields),
+      });
+      const resData = await response.json();
+      if (resData.success && resData.data) {
+        const updatedGoal = mapGoal(resData.data);
+        setGoals((prev) =>
+          prev.map((g) => (g.id === id ? updatedGoal : g))
+        );
+        toast.success("Goal updated!");
+      } else {
+        toast.error(resData.message || "Failed to update goal");
+      }
+    } catch (error) {
+      console.error("Error updating goal:", error);
+      toast.error("Failed to update goal");
+    }
+  };
+
+  const deleteGoal = async (id: string) => {
+    if (!token) return;
+    try {
+      const response = await fetch(`${API_URL}/${id}`, {
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+      const resData = await response.json();
+      if (resData.success) {
+        setGoals((prev) => prev.filter((g) => g.id !== id));
+        if (selectedGoalId === id) {
+          setSelectedGoalId(null);
         }
-        return g;
-      })
-    );
+        toast.success(resData.message || "Goal deleted");
+      } else {
+        toast.error(resData.message || "Failed to delete goal");
+      }
+    } catch (error) {
+      console.error("Error deleting goal:", error);
+      toast.error("Failed to delete goal");
+    }
+  };
+
+  const addFunds = async (id: string, amount: number, notes?: string) => {
+    if (!token) return;
+    try {
+      const response = await fetch(`${API_URL}/${id}/contribute`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ amount }),
+      });
+      const resData = await response.json();
+      if (resData.success && resData.data) {
+        const updatedGoal = mapGoal(resData.data);
+        setGoals((prev) =>
+          prev.map((g) => (g.id === id ? updatedGoal : g))
+        );
+        toast.success(resData.message || "Amount added! 🎉");
+      } else {
+        toast.error(resData.message || "Failed to add contributions");
+      }
+    } catch (error) {
+      console.error("Error contributing to goal:", error);
+      toast.error("Failed to add contribution");
+    }
   };
 
   return (
@@ -185,6 +302,7 @@ export const GoalsProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         addFunds,
         selectedGoalId,
         setSelectedGoalId,
+        isLoading,
       }}
     >
       {children}
