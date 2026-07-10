@@ -1,6 +1,8 @@
 import { Outlet } from "react-router-dom";
 import Sidebar from "../components/Sidebar";
 import Navbar from "../components/Navbar";
+import TransactionModal from "../components/TransactionModal";
+import { FloatingActionButton } from "../components/QuickActions";
 
 export default function AppLayout() {
   return (
@@ -13,6 +15,9 @@ export default function AppLayout() {
           <Outlet />
         </main>
       </div>
+
+      <TransactionModal />
+      <FloatingActionButton />
     </div>
   );
 }

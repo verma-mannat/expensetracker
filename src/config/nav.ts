@@ -6,6 +6,9 @@ import {
   Users,
   Wallet,
   Settings,
+  Target,
+  Trophy,
+  User,
   type LucideIcon,
 } from "lucide-react";
 
@@ -25,5 +28,8 @@ export const navItems: NavItem[] = [
   { to: "/reports", label: "Reports", icon: FileText },
   { to: "/analytics", label: "Team", icon: Users },
   { to: "/budgets", label: "Cards", icon: Wallet },
+  { to: "/goals", label: "Goals", icon: Target },
+  { to: "/achievements", label: "Achievements", icon: Trophy },
+  { to: "/profile", label: "Profile", icon: User },
   { to: "/settings", label: "Settings", icon: Settings },
 ];

@@ -1,4 +1,5 @@
 import { Settings, Bell } from "lucide-react";
+import { Link } from "react-router-dom";
 import { useDashboardStats } from "../hooks/useDashboardStats";
 
 export default function Navbar() {
@@ -34,7 +35,7 @@ export default function Navbar() {
         </button>
 
         {/* user pill */}
-        <div className="flex items-center gap-3 rounded-full bg-card py-1.5 pl-1.5 pr-4 shadow-card">
+        <Link to="/profile" className="flex items-center gap-3 rounded-full bg-card py-1.5 pl-1.5 pr-4 shadow-card hover:bg-black/5 hover:opacity-90 active:scale-98 transition-all">
           <div className="grid h-9 w-9 place-items-center rounded-full bg-primary text-sm font-semibold text-white">
             {initials}
           </div>
@@ -42,7 +43,7 @@ export default function Navbar() {
             <div className="text-sm font-semibold text-text">{name}</div>
             <div className="text-xs text-muted">{role}</div>
           </div>
-        </div>
+        </Link>
       </div>
     </header>
   );

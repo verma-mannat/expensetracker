@@ -5,6 +5,7 @@ import BudgetOverview from "../../components/BudgetOverview";
 import AllExpenses from "../../components/AllExpenses";
 import MyCard from "../../components/MyCard";
 import UpcomingBills from "../../components/UpcomingBills";
+import QuickActions from "../../components/QuickActions";
 import { useDashboardStats } from "../../hooks/useDashboardStats";
 
 export default function Dashboard() {
@@ -35,6 +36,7 @@ export default function Dashboard() {
         <div className="space-y-6">
           <MyCard />
           <UpcomingBills />
+          <QuickActions />
         </div>
       </div>
     </div>

@@ -1,29 +1,34 @@
+import React, { lazy, Suspense } from "react";
 import { createBrowserRouter } from "react-router-dom";
 import AppLayout from "./layouts/AppLayout";
-import Dashboard from "./pages/Dashboard/Dashboard";
-import Transactions from "./pages/Transactions/Transactions";
-import Analytics from "./pages/Analytics/Analytics";
-import Budgets from "./pages/Budgets/Budgets";
-import Reports from "./pages/Reports/Reports";
-import Calendar from "./pages/Calendar/Calendar";
-import Goals from "./pages/Goals/Goals";
-import Settings from "./pages/Settings/Settings";
-import Profile from "./pages/Profile/Profile";
+import RouteLoader from "./components/Loading/RouteLoader";
+
+const Dashboard = lazy(() => import("./pages/Dashboard/Dashboard"));
+const Transactions = lazy(() => import("./pages/Transactions/Transactions"));
+const Analytics = lazy(() => import("./pages/Analytics/Analytics"));
+const Budgets = lazy(() => import("./pages/Budgets/Budgets"));
+const Reports = lazy(() => import("./pages/Reports/Reports"));
+const Calendar = lazy(() => import("./pages/Calendar/Calendar"));
+const Goals = lazy(() => import("./pages/Goals/Goals"));
+const Settings = lazy(() => import("./pages/Settings/Settings"));
+const Profile = lazy(() => import("./pages/Profile/Profile"));
+const Achievements = lazy(() => import("./pages/Achievements/Achievements"));
 
 export const router = createBrowserRouter([
   {
     path: "/",
     element: <AppLayout />,
     children: [
-      { index: true, element: <Dashboard /> },
-      { path: "transactions", element: <Transactions /> },
-      { path: "analytics", element: <Analytics /> },
-      { path: "budgets", element: <Budgets /> },
-      { path: "reports", element: <Reports /> },
-      { path: "calendar", element: <Calendar /> },
-      { path: "goals", element: <Goals /> },
-      { path: "settings", element: <Settings /> },
-      { path: "profile", element: <Profile /> },
+      { index: true, element: <Suspense fallback={<RouteLoader />}><Dashboard /></Suspense> },
+      { path: "transactions", element: <Suspense fallback={<RouteLoader />}><Transactions /></Suspense> },
+      { path: "analytics", element: <Suspense fallback={<RouteLoader />}><Analytics /></Suspense> },
+      { path: "budgets", element: <Suspense fallback={<RouteLoader />}><Budgets /></Suspense> },
+      { path: "reports", element: <Suspense fallback={<RouteLoader />}><Reports /></Suspense> },
+      { path: "calendar", element: <Suspense fallback={<RouteLoader />}><Calendar /></Suspense> },
+      { path: "goals", element: <Suspense fallback={<RouteLoader />}><Goals /></Suspense> },
+      { path: "settings", element: <Suspense fallback={<RouteLoader />}><Settings /></Suspense> },
+      { path: "profile", element: <Suspense fallback={<RouteLoader />}><Profile /></Suspense> },
+      { path: "achievements", element: <Suspense fallback={<RouteLoader />}><Achievements /></Suspense> },
     ],
   },
 ]);
