@@ -1,6 +1,44 @@
 @import "tailwindcss";
 
+/* Enable class-based dark mode for Tailwind v4 (toggled via .dark on <html>) */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ---------------------------------------------------------------------------
+   App-level design tokens. These swap between light and dark via the .dark
+   class on <html>. They are mapped into Tailwind's --color-* namespace below
+   through @theme inline, so utilities like bg-card / text-muted resolve to the
+   *live* value and re-theme instantly when .dark is toggled.
+--------------------------------------------------------------------------- */
 :root {
+  /* Surfaces & text (swap per theme) */
+  --app-bg: #f5f6f8;
+  --app-card: #ffffff;
+  --app-text: #111827;
+  --app-text-h: #0b1220;
+  --app-muted: #9ca3af;
+  --app-border: #e5e7eb;
+
+  /* Semantic accents (consistent across both modes) */
+  --app-primary: #6366f1;
+  --app-accent: #8b5cf6;
+  --app-success: #22c55e;
+  --app-danger: #ef4444;
+  --app-warning: #f59e0b;
+
+  /* CTA (near-black on light, indigo on dark) + its flipping text color */
+  --app-cta: #141414;
+  --app-cta-foreground: #ffffff;
+
+  /* Chart neutral / savings series */
+  --app-chart-neutral: #1f2937;
+
+  /* Radii & shadows */
+  --app-radius-card: 22px;
+  --app-radius-inner: 14px;
+  --app-shadow-card: 0 1px 3px rgba(17, 24, 39, 0.04), 0 8px 24px -12px rgba(17, 24, 39, 0.1);
+  --app-shadow-lift: 0 18px 40px -16px rgba(17, 24, 39, 0.22);
+
+  /* Legacy raw vars kept for the Toaster inline styles + Calendar.css */
   --text: #6b6375;
   --text-h: #08060d;
   --bg: #fff;
@@ -13,42 +51,97 @@
   --shadow:
     rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
 
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
+  --sans: "Inter", system-ui, "Segoe UI", Roboto, sans-serif;
+  --heading: "Inter", system-ui, "Segoe UI", Roboto, sans-serif;
   --mono: ui-monospace, Consolas, monospace;
 
+  color-scheme: light;
+}
+
+.dark {
+  --app-bg: #0f172a;
+  --app-card: #1e293b;
+  --app-text: #f8fafc;
+  --app-text-h: #ffffff;
+  --app-muted: #94a3b8;
+  --app-border: #334155;
+
+  --app-primary: #6366f1;
+  --app-accent: #8b5cf6;
+  --app-success: #22c55e;
+  --app-danger: #ef4444;
+  --app-warning: #f59e0b;
+
+  --app-cta: #6366f1;
+  --app-cta-foreground: #ffffff;
+
+  --app-chart-neutral: #e2e8f0;
+
+  --app-shadow-card: 0 1px 3px rgba(0, 0, 0, 0.4), 0 8px 24px -12px rgba(0, 0, 0, 0.5);
+  --app-shadow-lift: 0 18px 40px -16px rgba(0, 0, 0, 0.55);
+
+  /* Legacy raw vars, dark values */
+  --text: #9ca3af;
+  --text-h: #f3f4f6;
+  --bg: #16171d;
+  --border: #2e303a;
+  --code-bg: #1f2028;
+  --accent: #c084fc;
+  --accent-bg: rgba(192, 132, 252, 0.15);
+  --accent-border: rgba(192, 132, 252, 0.5);
+  --social-bg: rgba(47, 48, 58, 0.5);
+  --shadow:
+    rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
+
+  color-scheme: dark;
+}
+
+/* Map app tokens into Tailwind's token namespace. @theme inline keeps the
+   reference live so utilities re-theme when .dark toggles. */
+@theme inline {
+  --color-bg: var(--app-bg);
+  --color-card: var(--app-card);
+  --color-text: var(--app-text);
+  --color-text-h: var(--app-text-h);
+  --color-muted: var(--app-muted);
+  --color-border: var(--app-border);
+
+  --color-primary: var(--app-primary);
+  --color-accent: var(--app-accent);
+
+  /* success / positive are the same semantic; danger / expense / negative too */
+  --color-success: var(--app-success);
+  --color-positive: var(--app-success);
+  --color-danger: var(--app-danger);
+  --color-expense: var(--app-danger);
+  --color-negative: var(--app-danger);
+  --color-warning: var(--app-warning);
+
+  --color-cta: var(--app-cta);
+  --color-cta-foreground: var(--app-cta-foreground);
+  --color-chart-neutral: var(--app-chart-neutral);
+
+  --font-sans: var(--sans);
+
+  --radius-card: var(--app-radius-card);
+  --radius-inner: var(--app-radius-inner);
+
+  --shadow-card: var(--app-shadow-card);
+  --shadow-lift: var(--app-shadow-lift);
+}
+
+:root {
   font: 18px/145% var(--sans);
   letter-spacing: 0.18px;
-  color-scheme: light dark;
-  color: var(--text);
-  background: var(--bg);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-
-  @media (max-width: 1024px) {
-    font-size: 16px;
-  }
 }
 
-@media (prefers-color-scheme: dark) {
+@media (max-width: 1024px) {
   :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --border: #2e303a;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.15);
-    --accent-border: rgba(192, 132, 252, 0.5);
-    --social-bg: rgba(47, 48, 58, 0.5);
-    --shadow:
-      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
-  }
-
-  #social .button-icon {
-    filter: invert(1) brightness(2);
+    font-size: 16px;
   }
 }
 
@@ -58,6 +151,30 @@ body {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+}
+
+.dark #social .button-icon {
+  filter: invert(1) brightness(2);
+}
+
+/* ---------------------------------------------------------------------------
+   Glassmorphism utility — subtle in light, naturally richer in dark.
+--------------------------------------------------------------------------- */
+@utility glass {
+  background-color: color-mix(in srgb, var(--color-card) 70%, transparent);
+  backdrop-filter: blur(14px) saturate(1.4);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  border: 1px solid color-mix(in srgb, var(--color-border) 60%, transparent);
+}
+
+/* Shimmer for loading skeletons */
+@keyframes skeletonShimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
 }
 
 /* line chart draw-in */

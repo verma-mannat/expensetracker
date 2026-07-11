@@ -98,7 +98,7 @@ export default function QuickActions() {
   };
 
   return (
-    <div className="rounded-card bg-card p-6 shadow-card transition-all duration-300 hover:shadow-lift border border-border/40 bg-card/50 backdrop-blur-md">
+    <div className="glass rounded-card p-6 shadow-card transition-all duration-300 hover:shadow-lift">
       <h3 className="font-semibold text-text mb-4">Quick Actions</h3>
 
       <div className="flex flex-col gap-3">
@@ -158,8 +158,10 @@ export function FloatingActionButton() {
   if (isModalOpen) return null;
 
   return (
-    <div className="fixed bottom-6 right-6 z-40">
+    <div className="fixed bottom-6 right-6 z-40" style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
       <motion.button
+        animate={{ y: [0, -6, 0] }}
+        transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
         whileHover={{ scale: 1.1, rotate: 90 }}
         whileTap={{ scale: 0.9 }}
         onClick={() => openAddModal("expense")}

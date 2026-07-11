@@ -1,3 +1,4 @@
+import { motion } from "motion/react";
 import AnimatedNumber from "./AnimatedNumber";
 import { formatUSD } from "../lib/format";
 import { useDashboardStats } from "../hooks/useDashboardStats";
@@ -23,13 +24,17 @@ export default function BudgetOverview() {
       {/* slider-style progress bar */}
       <div className="mt-6">
         <div className="relative h-2 rounded-full bg-bg">
-          <div
-            className="absolute inset-y-0 left-0 rounded-full bg-primary transition-[width] duration-700 ease-out"
-            style={{ width: `${usedPct}%` }}
+          <motion.div
+            className="absolute inset-y-0 left-0 rounded-full bg-primary"
+            initial={{ width: 0 }}
+            animate={{ width: `${usedPct}%` }}
+            transition={{ duration: 0.9, ease: "easeOut" }}
           />
-          <div
+          <motion.div
             className="absolute top-1/2 h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-primary bg-card shadow-card"
-            style={{ left: `${usedPct}%` }}
+            initial={{ left: 0 }}
+            animate={{ left: `${usedPct}%` }}
+            transition={{ duration: 0.9, ease: "easeOut" }}
           />
         </div>
         <div className="mt-3 flex items-center justify-between text-xs font-medium text-muted">

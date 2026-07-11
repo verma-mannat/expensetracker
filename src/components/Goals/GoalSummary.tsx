@@ -3,6 +3,8 @@ import { motion, AnimatePresence } from "motion/react";
 import { ArrowLeft, Plus, Calendar, Compass, Milestone, PiggyBank, History, Trash2 } from "lucide-react";
 import { Goal, useGoals } from "../../context/GoalsContext";
 import { formatCurrency } from "../../lib/format";
+import { useTheme } from "../../context/ThemeContext";
+import { getChartTheme } from "../../lib/chartColors";
 import { Line } from "react-chartjs-2";
 import {
   Chart as ChartJS,
@@ -34,6 +36,8 @@ interface GoalSummaryProps {
 }
 
 export default function GoalSummary({ goal, onBack }: GoalSummaryProps) {
+  const { theme } = useTheme();
+  const ct = getChartTheme(theme);
   const { addFunds, updateGoal } = useGoals();
   const [addAmt, setAddAmt] = useState("");
   const [addNote, setAddNote] = useState("");
@@ -115,8 +119,8 @@ export default function GoalSummary({ goal, onBack }: GoalSummaryProps) {
     maintainAspectRatio: false,
     plugins: { legend: { display: false } },
     scales: {
-      x: { grid: { display: false }, ticks: { color: "#9ca3af", font: { size: 9 } } },
-      y: { grid: { color: "rgba(229, 228, 231, 0.04)" }, ticks: { color: "#9ca3af", font: { size: 9 } } },
+      x: { grid: { display: false }, ticks: { color: ct.tick, font: { size: 9 } } },
+      y: { grid: { color: ct.grid }, ticks: { color: ct.tick, font: { size: 9 } } },
     },
   };
 

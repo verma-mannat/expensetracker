@@ -26,7 +26,7 @@ export default function Auth() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#0d0e12] relative overflow-hidden px-4">
+    <div className="min-h-screen flex items-center justify-center bg-slate-950 relative overflow-hidden px-4">
       {/* Dynamic Background Gradients */}
       <div className="absolute top-[-20%] left-[-10%] w-[600px] h-[600px] rounded-full bg-primary/10 blur-[120px] pointer-events-none" />
       <div className="absolute bottom-[-20%] right-[-10%] w-[600px] h-[600px] rounded-full bg-indigo-500/10 blur-[120px] pointer-events-none" />
