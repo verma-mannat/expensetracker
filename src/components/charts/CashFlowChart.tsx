@@ -28,9 +28,9 @@ const H = 260;
 const PAD = { top: 28, right: 64, bottom: 34, left: 8 };
 
 const SERIES = [
-  { key: "income", color: "#6366F1", label: "Income" },
-  { key: "expense", color: "#F59E0B", label: "Expense" },
-  { key: "savings", color: "#1F2937", label: "Savings" },
+  { key: "income", color: "var(--color-primary)", label: "Income" },
+  { key: "expense", color: "var(--color-warning)", label: "Expense" },
+  { key: "savings", color: "var(--color-chart-neutral)", label: "Savings" },
 ] as const;
 
 export default function CashFlowChart({ data }: { data: CashFlowSeries }) {
@@ -70,7 +70,7 @@ export default function CashFlowChart({ data }: { data: CashFlowSeries }) {
             y1={baseY}
             x2={x}
             y2={baseY - (i % 4 === 0 ? 10 : 5)}
-            stroke="#E5E7EB"
+            stroke="var(--color-border)"
             strokeWidth="1.5"
           />
         );
@@ -80,7 +80,7 @@ export default function CashFlowChart({ data }: { data: CashFlowSeries }) {
         y1={baseY}
         x2={PAD.left + plotW}
         y2={baseY}
-        stroke="#E5E7EB"
+        stroke="var(--color-border)"
         strokeWidth="1.5"
       />
 

@@ -3,9 +3,13 @@ import { Bar, Line, Doughnut } from "react-chartjs-2";
 import { useTransactions } from "../../context/TransactionsContext";
 import { motion } from "motion/react";
 import { CATEGORIES } from "../Budget/CategoryBudget";
+import { useTheme } from "../../context/ThemeContext";
+import { categoryColor, getChartTheme } from "../../lib/chartColors";
 
 export default function ChartContainer() {
   const { transactions } = useTransactions();
+  const { theme } = useTheme();
+  const ct = getChartTheme(theme);
 
   // 1. Group transaction calculations
   let julyIncome = 0;
@@ -64,7 +68,7 @@ export default function ChartContainer() {
     plugins: {
       legend: {
         labels: {
-          color: "#9ca3af",
+          color: ct.tick,
           font: {
             family: "Inter, system-ui, sans-serif",
             size: 11,
@@ -73,10 +77,10 @@ export default function ChartContainer() {
         },
       },
       tooltip: {
-        backgroundColor: "rgba(31, 32, 40, 0.95)",
-        titleColor: "#f3f4f6",
-        bodyColor: "#f3f4f6",
-        borderColor: "rgba(229, 228, 231, 0.15)",
+        backgroundColor: ct.tooltipBg,
+        titleColor: ct.tooltipText,
+        bodyColor: ct.tooltipText,
+        borderColor: ct.tooltipBorder,
         borderWidth: 1,
         padding: 12,
         cornerRadius: 12,
@@ -86,12 +90,12 @@ export default function ChartContainer() {
     },
     scales: {
       x: {
-        grid: { color: "rgba(229, 228, 231, 0.04)" },
-        ticks: { color: "#9ca3af", font: { family: "Inter, sans-serif", size: 10 } },
+        grid: { color: ct.grid },
+        ticks: { color: ct.tick, font: { family: "Inter, sans-serif", size: 10 } },
       },
       y: {
-        grid: { color: "rgba(229, 228, 231, 0.04)" },
-        ticks: { color: "#9ca3af", font: { family: "Inter, sans-serif", size: 10 } },
+        grid: { color: ct.grid },
+        ticks: { color: ct.tick, font: { family: "Inter, sans-serif", size: 10 } },
       },
     },
   };
@@ -139,23 +143,7 @@ export default function ChartContainer() {
   // 3. Category Distribution Pie Chart
   const pieCategories = Object.keys(categorySpent).filter((cat) => categorySpent[cat] > 0);
   const pieDataValues = pieCategories.map((cat) => Math.round(categorySpent[cat]));
-  const pieColors = pieCategories.map((cat) => {
-    switch (cat) {
-      case "Food": return "#f97316";
-      case "Transport": return "#3b82f6";
-      case "Rent": return "#f43f5e";
-      case "Entertainment": return "#a855f7";
-      case "Education": return "#10b981";
-      case "Software": return "#6366f1";
-      case "Health": return "#ec4899";
-      case "Shopping": return "#14b8a6";
-      case "Gifts": return "#ef4444";
-      case "Salary": return "#22c55e";
-      case "Investments": return "#06b6d4";
-      case "Utilities": return "#eab308";
-      default: return "#9ca3af";
-    }
-  });
+  const pieColors = pieCategories.map((cat) => categoryColor(cat));
 
   const pieData = {
     labels: pieCategories,
@@ -163,7 +151,7 @@ export default function ChartContainer() {
       {
         data: pieDataValues.length > 0 ? pieDataValues : [1],
         backgroundColor: pieColors.length > 0 ? pieColors : ["rgba(156, 163, 175, 0.2)"],
-        borderColor: "rgba(30, 32, 40, 0.6)",
+        borderColor: ct.tooltipBg,
         borderWidth: 2,
       },
     ],
@@ -176,7 +164,7 @@ export default function ChartContainer() {
       ...baseOptions.plugins,
       legend: {
         position: "right" as const,
-        labels: { color: "#9ca3af", usePointStyle: true, font: { size: 10 } },
+        labels: { color: ct.tick, usePointStyle: true, font: { size: 10 } },
       },
     },
     scales: { x: { display: false }, y: { display: false } },

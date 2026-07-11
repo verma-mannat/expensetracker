@@ -3,9 +3,9 @@ import Dropdown from "./Dropdown";
 import { useDashboardStats } from "../hooks/useDashboardStats";
 
 const LEGEND = [
-  { label: "Income", color: "#6366F1" },
-  { label: "Expense", color: "#F59E0B" },
-  { label: "Savings", color: "#1F2937" },
+  { label: "Income", color: "var(--color-primary)" },
+  { label: "Expense", color: "var(--color-warning)" },
+  { label: "Savings", color: "var(--color-chart-neutral)" },
 ];
 
 export default function CashFlowCard() {

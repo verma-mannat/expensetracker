@@ -14,6 +14,8 @@ import {
 } from "chart.js";
 import { Target, CalendarDays, Sparkles } from "lucide-react";
 import { formatCurrency } from "../../lib/format";
+import { useTheme } from "../../context/ThemeContext";
+import { getChartTheme } from "../../lib/chartColors";
 
 ChartJS.register(
   CategoryScale,
@@ -31,6 +33,8 @@ interface PredictionCardProps {
 }
 
 export default function PredictionCard({ savings }: PredictionCardProps) {
+  const { theme } = useTheme();
+  const ct = getChartTheme(theme);
   // Target Savings Milestone
   const targetSavings = 5000;
   const progressPct = Math.min((savings / targetSavings) * 100, 100);
@@ -70,8 +74,8 @@ export default function PredictionCard({ savings }: PredictionCardProps) {
       tooltip: { enabled: true },
     },
     scales: {
-      x: { grid: { display: false }, ticks: { color: "#9ca3af", font: { size: 9 } } },
-      y: { grid: { color: "rgba(229, 228, 231, 0.04)" }, ticks: { color: "#9ca3af", font: { size: 9 } } },
+      x: { grid: { display: false }, ticks: { color: ct.tick, font: { size: 9 } } },
+      y: { grid: { color: ct.grid }, ticks: { color: ct.tick, font: { size: 9 } } },
     },
   };
 

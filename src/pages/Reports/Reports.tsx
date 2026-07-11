@@ -3,6 +3,8 @@ import { motion, AnimatePresence } from "motion/react";
 import { FileText, Sparkles, FolderOpen, Sliders } from "lucide-react";
 import { useTransactions } from "../../context/TransactionsContext";
 import { formatCurrency } from "../../lib/format";
+import { useTheme } from "../../context/ThemeContext";
+import { getChartTheme } from "../../lib/chartColors";
 import { toast } from "react-hot-toast";
 
 // Sub-component Imports
@@ -54,6 +56,8 @@ const INITIAL_ARCHIVE_FILES: ExportedFile[] = [
 
 export default function Reports() {
   const { transactions } = useTransactions();
+  const { theme } = useTheme();
+  const ct = getChartTheme(theme);
   const [activeTab, setActiveTab] = useState<"dashboard" | "insights">("dashboard");
 
   // Local states for reports & files lists
@@ -196,8 +200,8 @@ export default function Reports() {
     maintainAspectRatio: false,
     plugins: { legend: { display: false } },
     scales: {
-      x: { grid: { display: false }, ticks: { color: "#9ca3af", font: { size: 9 } } },
-      y: { grid: { color: "rgba(229, 228, 231, 0.04)" }, ticks: { color: "#9ca3af", font: { size: 9 } } },
+      x: { grid: { display: false }, ticks: { color: ct.tick, font: { size: 9 } } },
+      y: { grid: { color: ct.grid }, ticks: { color: ct.tick, font: { size: 9 } } },
     },
   };
 

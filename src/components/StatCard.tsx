@@ -12,15 +12,17 @@ import AnimatedNumber from "./AnimatedNumber";
 import { formatUSD } from "../lib/format";
 import type { StatCard as StatCardData } from "../hooks/useDashboardStats";
 
-const ICONS: Record<StatCardData["key"], { icon: LucideIcon; tint: string; fg: string }> = {
-  balance: { icon: Wallet, tint: "#EEF2FF", fg: "#6366F1" },
-  savings: { icon: PiggyBank, tint: "#ECFDF5", fg: "#22C55E" },
-  income: { icon: ArrowDownLeft, tint: "#EFF6FF", fg: "#3B82F6" },
-  expenses: { icon: ArrowUpRight, tint: "#FFF7ED", fg: "#F59E0B" },
+// Each stat maps to a semantic color token; the tinted tile is derived from it
+// via color-mix so both light and dark modes stay readable.
+const ICONS: Record<StatCardData["key"], { icon: LucideIcon; tone: string }> = {
+  balance: { icon: Wallet, tone: "var(--color-primary)" },
+  savings: { icon: PiggyBank, tone: "var(--color-success)" },
+  income: { icon: ArrowDownLeft, tone: "var(--color-accent)" },
+  expenses: { icon: ArrowUpRight, tone: "var(--color-warning)" },
 };
 
 export default function StatCard({ data }: { data: StatCardData }) {
-  const { icon: Icon, tint, fg } = ICONS[data.key];
+  const { icon: Icon, tone } = ICONS[data.key];
   const positive = data.changePct >= 0;
   const ChangeIcon = positive ? TrendingUp : TrendingDown;
 
@@ -29,9 +31,9 @@ export default function StatCard({ data }: { data: StatCardData }) {
       <div className="flex items-start justify-between">
         <div
           className="grid h-11 w-11 place-items-center rounded-inner"
-          style={{ backgroundColor: tint }}
+          style={{ backgroundColor: `color-mix(in srgb, ${tone} 14%, transparent)` }}
         >
-          <Icon className="h-5 w-5" style={{ color: fg }} />
+          <Icon className="h-5 w-5" style={{ color: tone }} />
         </div>
         <button
           type="button"
